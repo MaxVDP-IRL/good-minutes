@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Good Minutes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.08);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+      --danger: #f97373;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.96));
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow:
+        0 24px 60px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(15,23,42,0.9);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        padding: 28px 32px 26px;
+        gap: 22px;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56,189,248,0.3);
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .date-block {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .date-main {
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.06), rgba(15,23,42,0.96));
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      padding: 16px 14px;
+      box-shadow: 0 14px 35px rgba(15,23,42,0.8);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.3);
+      color: var(--text-muted);
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: rgba(15,23,42,0.9);
+      border-radius: 11px;
+      border: 1px solid rgba(31,41,55,0.95);
+      padding: 8px 9px;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(148,163,184,0.7);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 48px;
+      max-height: 96px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: rgba(56,189,248,0.85);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.4);
+      background: #020617;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      flex: 1;
+    }
+
+    .field-small {
+      max-width: 120px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 10px;
+    }
+
+    .button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: radial-gradient(circle at top left, #38bdf8, #0ea5e9);
+      color: #0b1120;
+      box-shadow: 0 10px 28px rgba(8,47,73,0.7);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(8,47,73,0.8);
+      filter: brightness(1.05);
+    }
+
+    .button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 20px rgba(8,47,73,0.7);
+      filter: brightness(0.97);
+    }
+
+    .button-secondary {
+      background: rgba(15,23,42,0.95);
+      color: var(--text-muted);
+      box-shadow: none;
+      border: 1px solid rgba(31,41,55,0.95);
+      padding: 7px 11px;
+      font-size: 0.75rem;
+    }
+
+    .button-secondary:hover {
+      filter: none;
+      transform: none;
+      border-color: rgba(56,189,248,0.5);
+      color: var(--accent);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .summary-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .summary-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .summary-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(31,41,55,0.95);
+      color: var(--text-muted);
+    }
+
+    .log-list {
+      margin-top: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .log-item {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(31,41,55,0.9);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: baseline;
+      font-size: 0.8rem;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .log-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-activity {
+      font-weight: 500;
+    }
+
+    .log-notes {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .log-meta {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .log-meta strong {
+      color: var(--text-main);
+    }
+
+    .month-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.8rem;
+    }
+
+    .month-table th,
+    .month-table td {
+      padding: 4px 2px;
+      text-align: left;
+    }
+
+    .month-table th {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(31,41,55,0.9);
+    }
+
+    .month-table td:last-child,
+    .month-table th:last-child {
+      text-align: right;
+    }
+
+    .month-table tr:nth-child(odd) td {
+      background: rgba(15,23,42,0.4);
+    }
+
+    .empty {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: #020617;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(56,189,248,0.4);
+      box-shadow: 0 14px 35px rgba(15,23,42,0.9);
+      opacity: 0;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .danger-link {
+      color: var(--danger);
+      font-size: 0.7rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 2px;
+    }
+
+    .danger-link:hover {
+      text-decoration-style: solid;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="title-block">
+        <div class="title">
+          Good Minutes
+          <span class="pill">Off-YouTube time</span>
+        </div>
+        <div class="subtitle">Log small, constructive activities. Watch the month fill up with good minutes.</div>
+      </div>
+      <div class="date-block">
+        <div id="todayLabel" class="date-main"></div>
+        <div id="monthLabel"></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: input and today -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Log activity</div>
+          <div class="badge" id="todayTotalBadge">Today: 0 min</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="activityInput">Activity</label>
+            <input id="activityInput" type="text" list="activityOptions" placeholder="e.g. Walk, Pi project, Photo archiving" autocomplete="off">
+            <datalist id="activityOptions"></datalist>
+            <div class="hint">Start typing and pick a suggestion, or enter a new activity.</div>
+          </div>
+          <div class="field field-small">
+            <label for="minutesInput">Minutes</label>
+            <input id="minutesInput" type="number" min="1" max="600" step="1" placeholder="20">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notesInput">Notes (optional)</label>
+          <textarea id="notesInput" placeholder="What did you actually do?"></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="logButton" class="button">
+            Log minutes
+          </button>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            <span id="entryCountHint" class="hint"></span>
+            <span id="resetData" class="danger-link">Reset all data</span>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">Tap once per activity block</span>
+          <span class="chip">No login • stored on this device</span>
+        </div>
+
+        <div class="log-list" id="todayLog"></div>
+        <div id="todayEmpty" class="empty">No activities logged today yet.</div>
+      </section>
+
+      <!-- RIGHT: month summary -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">This month</div>
+          <div class="badge" id="monthTotalBadge">0 min</div>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Total</span>
+          <span class="summary-value" id="monthTotalMain">0 min</span>
+        </div>
+        <div class="summary-sub" id="monthHoursSub">0.0 hours</div>
+
+        <table class="month-table" id="monthTable">
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Minutes</th>
+            </tr>
+          </thead>
+          <tbody id="monthTableBody">
+          </tbody>
+        </table>
+        <div id="monthEmpty" class="empty">No activities logged this month yet.</div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // --------- Storage keys ----------
+    const STORAGE_KEY_LOGS = 'goodMinutes_logs_v1';
+    const STORAGE_KEY_ACTIVITIES = 'goodMinutes_activities_v1';
+
+    // --------- Defaults ----------
+    const DEFAULT_ACTIVITIES = [
+      // mental / digital
+      'Pi project',
+      'Coding',
+      'Photo archiving',
+      'Micro-journal',
+      'Reading (book)',
+      'Reading (Kindle)',
+      'Online course',
+      'Writing (personal)',
+      'Family archive project',
+      '3D design',
+      '3D printing',
+      'Home admin',
+      'Organising files',
+      'Learning project',
+      // physical
+      'Walk',
+      'Stretching',
+      'Light exercise',
+      'Swim',
+      'Indoor bike',
+      'Physiotherapy exercises',
+      // social
+      'Call family',
+      'Call a friend',
+      'Visit a friend',
+      'Video call with family',
+      'Video call with friend',
+      // other constructive
+      'Cooking',
+      'Housework',
+      'Gardening',
+      'DIY project',
+      'Music practice',
+      'Puzzle (non-digital)',
+      'Board game'
+    ];
+
+    // --------- DOM refs ----------
+    const activityInput = document.getElementById('activityInput');
+    const minutesInput = document.getElementById('minutesInput');
+    const notesInput = document.getElementById('notesInput');
+    const logButton = document.getElementById('logButton');
+
+    const todayLabel = document.getElementById('todayLabel');
+    const monthLabel = document.getElementById('monthLabel');
+    const todayTotalBadge = document.getElementById('todayTotalBadge');
+    const todayLogContainer = document.getElementById('todayLog');
+    const todayEmpty = document.getElementById('todayEmpty');
+
+    const monthTotalBadge = document.getElementById('monthTotalBadge');
+    const monthTotalMain = document.getElementById('monthTotalMain');
+    const monthHoursSub = document.getElementById('monthHoursSub');
+    const monthTableBody = document.getElementById('monthTableBody');
+    const monthEmpty = document.getElementById('monthEmpty');
+
+    const activityOptions = document.getElementById('activityOptions');
+    const entryCountHint = document.getElementById('entryCountHint');
+    const resetDataLink = document.getElementById('resetData');
+    const toastEl = document.getElementById('toast');
+
+    // --------- Helpers ----------
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2000);
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(fallback) && !Array.isArray(parsed) ? fallback : parsed;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('Could not save', key, e);
+      }
+    }
+
+    function getTodayKey(date = new Date()) {
+      return date.toISOString().slice(0, 10); // YYYY-MM-DD
+    }
+
+    function sameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function inCurrentMonth(date) {
+      const now = new Date();
+      return date.getFullYear() === now.getFullYear() &&
+             date.getMonth() === now.getMonth();
+    }
+
+    function formatTimeShort(date) {
+      return date.toTimeString().slice(0,5); // HH:MM
+    }
+
+    function sumMinutes(logs) {
+      return logs.reduce((acc, item) => acc + (Number(item.minutes) || 0), 0);
+    }
+
+    // --------- State ----------
+    let activities = loadJSON(STORAGE_KEY_ACTIVITIES, DEFAULT_ACTIVITIES.slice());
+    let logs = loadJSON(STORAGE_KEY_LOGS, []);
+
+    // --------- UI: date labels ----------
+    (function setDateLabels() {
+      const now = new Date();
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const dayName = days[now.getDay()];
+      const dateStr = now.toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+      todayLabel.textContent = `${dayName}`;
+      monthLabel.textContent = dateStr;
+    })();
+
+    // --------- UI: activities dropdown ----------
+    function renderActivityOptions() {
+      activityOptions.innerHTML = '';
+      const uniq = Array.from(new Set(activities)).sort((a,b) => a.localeCompare(b));
+      uniq.forEach(label => {
+        if (!label.trim()) return;
+        const opt = document.createElement('option');
+        opt.value = label;
+        activityOptions.appendChild(opt);
+      });
+    }
+
+    function ensureActivity(name) {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      if (!activities.includes(trimmed)) {
+        activities.push(trimmed);
+        saveJSON(STORAGE_KEY_ACTIVITIES, activities);
+        renderActivityOptions();
+      }
+    }
+
+    // --------- UI: logs ----------
+    function renderToday() {
+      const now = new Date();
+      const todayLogs = logs.filter(entry => {
+        const d = new Date(entry.timestamp);
+        return sameDay(d, now);
+      });
+
+      const total = sumMinutes(todayLogs);
+      todayTotalBadge.textContent = `Today: ${total} min`;
+      entryCountHint.textContent = `${logs.length} entries on this device`;
+
+      todayLogContainer.innerHTML = '';
+      if (todayLogs.length === 0) {
+        todayEmpty.style.display = 'block';
+        return;
+      }
+      todayEmpty.style.display = 'none';
+
+      todayLogs
+        .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .forEach(entry => {
+          const d = new Date(entry.timestamp);
+          const item = document.createElement('div');
+          item.className = 'log-item';
+
+          const main = document.createElement('div');
+          main.className = 'log-main';
+          const name = document.createElement('div');
+          name.className = 'log-activity';
+          name.textContent = entry.activity;
+          main.appendChild(name);
+
+          if (entry.notes && entry.notes.trim()) {
+            const notes = document.createElement('div');
+            notes.className = 'log-notes';
+            notes.textContent = entry.notes.trim();
+            main.appendChild(notes);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'log-meta';
+          meta.innerHTML = `<strong>${entry.minutes} min</strong><br>${formatTimeShort(d)}`;
+
+          item.appendChild(main);
+          item.appendChild(meta);
+          todayLogContainer.appendChild(item);
+        });
+    }
+
+    function renderMonth() {
+      const monthLogs = logs.filter(entry => inCurrentMonth(new Date(entry.timestamp)));
+      const total = sumMinutes(monthLogs);
+      monthTotalBadge.textContent = `${total} min`;
+      monthTotalMain.textContent = `${total} min`;
+      monthHoursSub.textContent = `${(total / 60).toFixed(1)} hours`;
+
+      monthTableBody.innerHTML = '';
+      if (monthLogs.length === 0) {
+        monthEmpty.style.display = 'block';
+        return;
+      }
+      monthEmpty.style.display = 'none';
+
+      const byActivity = {};
+      monthLogs.forEach(entry => {
+        const key = entry.activity || 'Unlabelled';
+        byActivity[key] = (byActivity[key] || 0) + (Number(entry.minutes) || 0);
+      });
+
+      const rows = Object.entries(byActivity)
+        .sort((a,b) => b[1] - a[1]); // desc by minutes
+
+      rows.forEach(([activity, minutes]) => {
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        const tdMin = document.createElement('td');
+        tdName.textContent = activity;
+        tdMin.textContent = minutes;
+        tr.appendChild(tdName);
+        tr.appendChild(tdMin);
+        monthTableBody.appendChild(tr);
+      });
+    }
+
+    function renderAll() {
+      renderActivityOptions();
+      renderToday();
+      renderMonth();
+    }
+
+    // --------- Handlers ----------
+    function handleLog() {
+      const activity = (activityInput.value || '').trim();
+      const minutesRaw = minutesInput.value;
+      const minutes = Number(minutesRaw);
+
+      if (!activity) {
+        showToast('Add an activity name first.');
+        activityInput.focus();
+        return;
+      }
+      if (!minutes || minutes <= 0) {
+        showToast('Add minutes greater than zero.');
+        minutesInput.focus();
+        return;
+      }
+
+      const entry = {
+        id: Date.now().toString(36),
+        activity,
+        minutes,
+        notes: (notesInput.value || '').trim(),
+        timestamp: new Date().toISOString()
+      };
+
+      logs.push(entry);
+      saveJSON(STORAGE_KEY_LOGS, logs);
+      ensureActivity(activity);
+      renderAll();
+
+      // reset inputs
+      minutesInput.value = '';
+      notesInput.value = '';
+      // keep activity so he can log same thing again quickly
+
+      showToast('Logged.');
+    }
+
+    function handleReset() {
+      const confirmReset = window.confirm('This will clear all stored activities and logs on THIS device only. Proceed?');
+      if (!confirmReset) return;
+      logs = [];
+      activities = DEFAULT_ACTIVITIES.slice();
+      saveJSON(STORAGE_KEY_LOGS, logs);
+      saveJSON(STORAGE_KEY_ACTIVITIES, activities);
+      renderAll();
+      showToast('All data cleared on this device.');
+    }
+
+    // --------- Events ----------
+    logButton.addEventListener('click', handleLog);
+    minutesInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleLog();
+      }
+    });
+    activityInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        minutesInput.focus();
+      }
+    });
+    resetDataLink.addEventListener('click', handleReset);
+
+    // --------- Init ----------
+    renderAll();
+  </script>
+</body>
+</html>
